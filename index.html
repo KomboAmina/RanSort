@@ -6,24 +6,49 @@
     <title>Shuffle A List | RanSort</title>
     <meta name="description" content="Random list shuffler." />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="stylesheet" href="" />
+    <link rel="stylesheet" href="assets/water.css" type="text/css" />
+    <link rel="stylesheet" href="assets/styles.css" type="text/css" />
   </head>
 
   <body>
-    <section align="right">
-      <button id="btnReset" onclick="resetAllInputs()" title="Resets application with default values.">Default</button>
-      <button id="btnClear" onclick="clearAllInputs()" title="Clear all values from application.">Empty</button>
-    </section>
-    <section id="scInput" action="#">
-      <h1>RanSort</h1>
-      <label for="txtInput">Input Here:</label><br />
+    <h1>RanSort</h1>
 
-      <textarea
-        name="txtInput"
-        id="txtInput"
-        rows="6"
-        oninput="updateListArray()"
+    <p>
+      Add items to the input list and shuffle them. Items disappear when you
+      refresh the page or empty the list.
+    </p>
+
+    <hr />
+    <section class="menu-div">
+      <button
+        id="btnReset"
+        onclick="resetAllInputs()"
+        title="Resets application with default values."
       >
+        Default
+      </button>
+      <button
+        id="btnClear"
+        onclick="clearAllInputs()"
+        title="Clear all values from application."
+      >
+        Empty
+      </button>
+    </section>
+
+    <section class="grid">
+      <div>
+        <!-- input-->
+
+        <section id="scInput" action="#">
+          <label for="txtInput">Input Here:</label><br />
+
+          <textarea
+            name="txtInput"
+            id="txtInput"
+            rows="8"
+            oninput="updateListArray()"
+          >
 Honda Cross Cub
 Honda DAX 125
 Honda Motra
@@ -31,179 +56,41 @@ Honda Super Cub
 Yamaha Chappy
 Yamaha PG-1
       </textarea
-      ><br />
+          ><br />
 
-      <button id="btnSort" onClick="sortArray();">Shuffle &rarr;</button>
-    </section>
-    <hr />
+          <button id="btnSort" onClick="sortArray();">Shuffle &rarr;</button>
+        </section>
 
-    <section id="scOutput">
-      
-      <h2>List:</h2>
-
-      <div>Total sorts: <span id="spSortCount">0</span></div>
-
-      <div id="dvOutput">
-        <ol id="olList"></ol>
-        <div id="dvEmpty"><p>List is empty.</p></div>
+        <!-- input-->
       </div>
-      <br />
-<button id="btnCopy" onClick="copyListArray();">Copy</button>
-      
+      <div>
+        <!-- output-->
+
+        <section id="scOutput">
+          <h2>List:</h2>
+
+          <div>Total sorts: <span id="spSortCount">0</span></div>
+
+          <div id="dvOutput">
+            <ol id="olList"></ol>
+            <div id="dvEmpty"><p>List is empty.</p></div>
+          </div>
+          <br />
+          <button id="btnCopy" onClick="copyListArray();">
+            Copy to Clipboard
+          </button>
+        </section>
+
+        <!--output-->
+      </div>
     </section>
 
-    <script type="text/javascript">
-      let btnShuffle = document.getElementById("btnSort");
+    <footer>
+      <p><a href="https://www.github.com/KomboAmina/RanSort/" target="_blank">GitHub</a></p>
+    </footer>
 
-      let countDiv = document.getElementById("spSortCount");
+    <script type="text/javascript" src="assets/scripts.js"></script>
 
-      let sortCount = parseInt(countDiv.innerHTML);
-
-      let txtInput = document.getElementById("txtInput");
-
-      let dvOutput = document.getElementById("dvOutput");
-
-      let dvEmpty = document.getElementById("dvEmpty");
-
-      let olList = document.getElementById("olList");
-
-      let listArray = [];
-
-      let btnCopy = document.getElementById("btnCopy");
-
-      updateListArray();
-
-      function toggleShuffleButton() {
-
-        btnShuffle.hidden = (listArray.length < 2);
-
-      }
-
-      function toggleCopyButton(){
-        btnCopy.hidden = (listArray.length == 0);
-      }
-
-      function toggleEmptyDiv(){
-
-        dvEmpty.hidden = (listArray.length > 0);
-
-        olList.hidden = !dvEmpty.hidden;
-
-      }
-
-      function countSorts() {
-        sortCount += 1;
-
-        countDiv.innerHTML = sortCount;
-      }
-
-      function updateListArray() {
-        let inputString = txtInput.value;
-
-        listArray = inputString
-          .split(/\r?\n/)
-          .map((line) => line.trim()).filter((line) => line !== "")
-
-        toggleShuffleButton();
-
-        toggleCopyButton();
-
-        toggleEmptyDiv();
-
-        printListArray();
-      }
-
-      function printListArray() {
-        let totalItems = listArray.length;
-
-        let fragment = document.createDocumentFragment();
-
-        document.getElementById("olList").innerHTML = "";
-
-        if (totalItems > 0) {
-
-          for(let k = 0; k < totalItems; k++){
-
-            const li = document.createElement("li");
-
-            li.textContent = listArray[k];
-
-            fragment.appendChild(li);
-
-          }
-
-          document.querySelector("#olList").appendChild(fragment);
-
-        }
-
-        
-      }
-
-      function resetAllInputs() {
-        const confirmReset = confirm(
-          "Are you sure?\n This action cannot be undone.",
-        );
-
-        if (confirmReset) {
-          window.location.reload();
-        }
-      }
-
-      function clearAllInputs() {
-        const confirmClear = confirm(
-          "Are you sure?\n This will empty the list and cannot be undone.",
-        );
-
-        if (confirmClear) {
-          sortCount = 0;
-          spSortCount.innerHTML = sortCount;
-          txtInput.value = "";
-          listArray = [];
-          updateListArray();
-        }
-      }
-
-      function sortArray() {
-        listArray = shuffleArray(listArray);
-        printListArray();
-        countSorts();
-      }
-
-      function shuffleArray(array) {
-        const shuffled = [...array];
-
-        for (let i = shuffled.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-
-          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; // Swap elements
-        }
-
-        return shuffled;
-      }
-
-      async function copyListArray() {
-        let copyString = formatCopyText(listArray);
-
-        try {
-          await navigator.clipboard.writeText(copyString);
-
-          alert("List copied!");
-        } catch (err) {
-          console.error("Failed to copy text:", err);
-        }
-      }
-
-      function formatCopyText(array) {
-        let copyString = "";
-        for (let k = 0; k < array.length; k++) {
-          copyString = copyString + array[k];
-          if (k != array.length - 1) {
-            copyString = copyString + "\n";
-          }
-        }
-        console.log(copyString);
-        return copyString;
-      }
-    </script>
   </body>
+
 </html>
