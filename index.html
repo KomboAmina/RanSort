@@ -1,34 +1,36 @@
 <!doctype html>
-<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7"> <![endif]-->
-<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8"> <![endif]-->
-<!--[if IE 8]>         <html class="no-js lt-ie9"> <![endif]-->
-<!--[if gt IE 8]>      <html class="no-js"> <!--<![endif]-->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <title>Sort Things at Random | RanSort</title>
-    <meta name="description" content="Random list sorter." />
+    <title>Shuffle A List | RanSort</title>
+    <meta name="description" content="Random list shuffler." />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="" />
   </head>
 
   <body>
-    <!--[if lt IE 7]>
-      <p class="browsehappy">
-        You are using an <strong>outdated</strong> browser. Please
-        <a href="#">upgrade your browser</a> to improve your experience.
-      </p>
-    <![endif]-->
+    <section align="right">
+      <button id="btnReset" onclick="resetAllInputs()" title="Resets application with default values.">Default</button>
+      <button id="btnClear" onclick="clearAllInputs()" title="Clear all values from application.">Empty</button>
+    </section>
     <section id="scInput" action="#">
+      <h1>RanSort</h1>
       <label for="txtInput">Input Here:</label><br />
 
       <textarea
         name="txtInput"
         id="txtInput"
         rows="6"
-        onkeyup="updateListArray()"
-      ></textarea
+        oninput="updateListArray()"
+      >
+Honda Cross Cub
+Honda DAX 125
+Honda Motra
+Honda Super Cub
+Yamaha Chappy
+Yamaha PG-1
+      </textarea
       ><br />
 
       <button id="btnSort" onClick="sortArray();">Shuffle &rarr;</button>
@@ -36,24 +38,22 @@
     <hr />
 
     <section id="scOutput">
-      <button id="btnCopy" onClick="copyListArray();">Copy</button>
-
+      
       <h2>List:</h2>
 
       <div>Total sorts: <span id="spSortCount">0</span></div>
 
       <div id="dvOutput">
-        <ol>
-          <li>Stuff will appear here.</li>
-        </ol>
+        <ol id="olList"></ol>
+        <div id="dvEmpty"><p>List is empty.</p></div>
       </div>
       <br />
-
-      <button id="btnClear" onclick="clearAllInputs()">Clear</button>
+<button id="btnCopy" onClick="copyListArray();">Copy</button>
+      
     </section>
 
     <script type="text/javascript">
-      let sortBtn = document.getElementById("btnSort");
+      let btnShuffle = document.getElementById("btnSort");
 
       let countDiv = document.getElementById("spSortCount");
 
@@ -63,11 +63,33 @@
 
       let dvOutput = document.getElementById("dvOutput");
 
+      let dvEmpty = document.getElementById("dvEmpty");
+
+      let olList = document.getElementById("olList");
+
       let listArray = [];
 
-      let copyBtn = document.getElementById("btnCopy");
+      let btnCopy = document.getElementById("btnCopy");
 
       updateListArray();
+
+      function toggleShuffleButton() {
+
+        btnShuffle.hidden = (listArray.length < 2);
+
+      }
+
+      function toggleCopyButton(){
+        btnCopy.hidden = (listArray.length == 0);
+      }
+
+      function toggleEmptyDiv(){
+
+        dvEmpty.hidden = (listArray.length > 0);
+
+        olList.hidden = !dvEmpty.hidden;
+
+      }
 
       function countSorts() {
         sortCount += 1;
@@ -76,42 +98,68 @@
       }
 
       function updateListArray() {
-        var inputString = txtInput.value;
+        let inputString = txtInput.value;
 
         listArray = inputString
           .split(/\r?\n/)
-          .filter((line) => line.trim() !== "");
+          .map((line) => line.trim()).filter((line) => line !== "")
+
+        toggleShuffleButton();
+
+        toggleCopyButton();
+
+        toggleEmptyDiv();
 
         printListArray();
       }
 
       function printListArray() {
-        var totalItems = listArray.length;
+        let totalItems = listArray.length;
 
-        var displayString = "";
+        let fragment = document.createDocumentFragment();
+
+        document.getElementById("olList").innerHTML = "";
 
         if (totalItems > 0) {
-          displayString = "<ol>";
 
-          for (var k = 0; k < totalItems; k++) {
-            displayString = displayString + "<li>" + listArray[k] + "</li>";
+          for(let k = 0; k < totalItems; k++){
+
+            const li = document.createElement("li");
+
+            li.textContent = listArray[k];
+
+            fragment.appendChild(li);
+
           }
 
-          displayString = displayString + "</ol>";
-        } else {
-          displayString = "List is empty.";
+          document.querySelector("#olList").appendChild(fragment);
+
         }
 
-        dvOutput.innerHTML = displayString;
+        
+      }
+
+      function resetAllInputs() {
+        const confirmReset = confirm(
+          "Are you sure?\n This action cannot be undone.",
+        );
+
+        if (confirmReset) {
+          window.location.reload();
+        }
       }
 
       function clearAllInputs() {
         const confirmClear = confirm(
-          "Are you sure you want to clear everything?\n This action cannot be undone.",
+          "Are you sure?\n This will empty the list and cannot be undone.",
         );
 
         if (confirmClear) {
-          window.location.reload();
+          sortCount = 0;
+          spSortCount.innerHTML = sortCount;
+          txtInput.value = "";
+          listArray = [];
+          updateListArray();
         }
       }
 
@@ -133,11 +181,11 @@
         return shuffled;
       }
 
-      function copyListArray() {
-        var copyString = formatCopyText(listArray);
+      async function copyListArray() {
+        let copyString = formatCopyText(listArray);
 
         try {
-          navigator.clipboard.writeText(copyString);
+          await navigator.clipboard.writeText(copyString);
 
           alert("List copied!");
         } catch (err) {
@@ -146,8 +194,8 @@
       }
 
       function formatCopyText(array) {
-        var copyString = "";
-        for (var k = 0; k < array.length; k++) {
+        let copyString = "";
+        for (let k = 0; k < array.length; k++) {
           copyString = copyString + array[k];
           if (k != array.length - 1) {
             copyString = copyString + "\n";
