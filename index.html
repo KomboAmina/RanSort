@@ -1,14 +1,14 @@
-<!doctype <!DOCTYPE html>
+<!DOCTYPE html>
 <!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7"> <![endif]-->
 <!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8"> <![endif]-->
 <!--[if IE 8]>         <html class="no-js lt-ie9"> <![endif]-->
 <!--[if gt IE 8]>      <html class="no-js"> <!--<![endif]-->
-<html>
+<html lang="en">
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <title></title>
-        <meta name="description" content="">
+        <title>Sort Things at Random | RanSort</title>
+        <meta name="description" content="Random list sorter.">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="stylesheet" href="">
     </head>
@@ -16,7 +16,141 @@
         <!--[if lt IE 7]>
             <p class="browsehappy">You are using an <strong>outdated</strong> browser. Please <a href="#">upgrade your browser</a> to improve your experience.</p>
         <![endif]-->
-        
-        <script src="" async defer></script>
+        <section id="scInput" action="#">
+
+            <label for="txtInput">Input Here:</label><br />
+
+            <textarea name="txtInput" id="txtInput" rows="6" onkeyup="updateListArray();"></textarea><br />
+
+            <button id="btnSort" onClick="sortArray();">Sort &rarr;</button>
+
+        </section><hr />
+
+        <section id="scOutput">
+
+            <h2>List:</h2>
+
+            <div>Total sorts: <span id="spSortCount">0</span></div>
+
+            <div id="dvOutput">
+                <ol>
+                    <li>Stuff will appear here.</li>
+                </ol>
+            </div><br />
+
+            <button id="btnClear" onclick="clearAllInputs();">Clear</button>
+
+        </section>
+        <script type="text/javascript">
+
+            let sortBtn = document.getElementById("btnSort");
+
+            let countDiv = document.getElementById("spSortCount");
+
+            let sortCount = parseInt(countDiv.innerHTML);
+
+            let txtInput = document.getElementById("txtInput");
+
+            let dvOutput = document.getElementById("dvOutput");
+
+            let listArray = [];
+
+            updateListArray();
+
+            function countSorts(){
+
+                sortCount += 1;
+
+                countDiv.innerHTML = sortCount;
+
+            };
+
+            function updateListArray(){
+
+                var inputString = txtInput.value;
+
+                listArray = inputString.split(/\r?\n/).filter(line => line.trim() !== "");
+
+                printListArray();
+
+            };
+
+            function printListArray(){
+
+                var totalItems = listArray.length;
+
+                var displayString = "";
+
+                if(totalItems > 0){
+
+                    displayString = "<ol>";
+
+                    for(var k = 0; k < totalItems; k++){
+
+                        displayString = displayString + "<li>" + listArray[k] + "</li>";
+
+                    }
+
+                    displayString = displayString + "</ol>";
+
+                }
+
+                else{
+
+                    displayString = "List is empty.";
+
+                }
+
+                dvOutput.innerHTML = displayString;
+
+            };
+
+            function clearAllInputs(){
+
+                alert("Are you sure?");
+
+                clearListArray();
+
+                clearInputString();
+
+                printListArray();
+
+            };
+
+            function clearListArray(){
+
+                listArray = [];
+
+            };
+
+            function clearInputString(){
+
+                txtInput.value = "";
+
+            }
+
+            function sortArray(){
+
+                shuffleArray(listArray);
+
+            };
+
+            function shuffleArray(array) {
+
+                const shuffled = [...array]; // Copy array to avoid mutating the original
+
+                for (let i = shuffled.length - 1; i > 0; i--) {
+
+                    const j = Math.floor(Math.random() * (i + 1));
+
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; // Swap elements
+
+                }
+
+                return shuffled;
+
+            }
+
+        </script>
     </body>
 </html>
