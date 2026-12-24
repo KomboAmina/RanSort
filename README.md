@@ -8,6 +8,11 @@ Live Demo: https://komboamina.github.io/RanSort/
 
 ![Screenshot of the application running in a desktop browser.](assets/screenshot.png)
 
+## Background
+
+RanSort originated from a graphic design project: a 2027 calendar featuring six motorcycle and scooter models. I needed to determine the order in which the models would appear and decided to build a small application to randomise them.
+
+So I developed RanSort as a reusable utility for shuffling lists and organising other tasks that benefit from random ordering.
 
 ## Features
 
